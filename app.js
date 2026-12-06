@@ -91,28 +91,38 @@ const sfx = (() => {
 
   return {
     unlock, setMuted, isMuted,
-    slice() { noise(0.24, 0.55, 'bandpass', 700, 7500, 4, 0); tone('sine', 2400, 520, 0.2, 0.18, 0); },
+    slice() {
+      noise(0.11, 0.28, 'bandpass', 3400, 7800, 9, 0);
+      tone('sine', 2950, 2860, 0.24, 0.14, 0.03, 0.002);
+      tone('sine', 4420, 4300, 0.16, 0.07, 0.035, 0.002);
+    },
+    cleave() {
+      tone('sine', 3300, 3100, 0.14, 0.08, 0.01, 0.002);
+      tone('triangle', 5100, 4700, 0.11, 0.04, 0.04, 0.002);
+    },
     shatter() {
-      for (let i = 0; i < 10; i++) {
-        const f = rand(2600, 9000);
-        tone('triangle', f, f * rand(0.5, 0.8), rand(0.12, 0.34), rand(0.04, 0.09), rand(0, 0.14));
+      noise(0.08, 0.34, 'highpass', 3200, 1800, 1.2, 0);
+      noise(0.18, 0.22, 'bandpass', 4800, 2200, 2.5, 0.03);
+      for (let i = 0; i < 18; i++) {
+        const f = rand(2200, 9200);
+        const delay = i < 5 ? rand(0, 0.06) : rand(0.05, 0.42);
+        tone(i % 2 ? 'sine' : 'triangle', f, f * rand(0.75, 0.96), rand(0.09, 0.28), rand(0.03, 0.08), delay, 0.001);
       }
-      noise(0.3, 0.22, 'highpass', 6000, 3500, 0.7, 0.02);
     },
     ping(n) {
       const idx = Math.max(0, n - 1);
       const semi = PENTA[idx % 5] + 12 * (1 + Math.min(Math.floor(idx / 5), 2));
       const f = 261.63 * Math.pow(2, semi / 12);
-      tone('sine', f, f, 0.55, 0.3, 0.02, 0.005);
+      tone('sine', f, f, 0.55, 0.28, 0.02, 0.005);
       tone('triangle', f * 2, f * 2, 0.35, 0.08, 0.02, 0.005);
-      tone('sine', f, f, 0.5, 0.12, 0.2, 0.005);
+      tone('sine', f, f, 0.5, 0.11, 0.2, 0.005);
     },
     bass() {
-      tone('sine', 150, 36, 0.75, 0.95, 0, 0.006);
-      tone('triangle', 300, 72, 0.5, 0.22, 0, 0.006);
-      noise(0.12, 0.35, 'lowpass', 400, 80, 0.7, 0);
+      tone('sine', 150, 36, 0.75, 0.85, 0, 0.006);
+      tone('triangle', 300, 72, 0.5, 0.2, 0, 0.006);
+      noise(0.12, 0.3, 'lowpass', 400, 80, 0.7, 0);
     },
-    fail() { tone('sawtooth', 230, 52, 0.6, 0.28, 0, 0.01); tone('sine', 110, 40, 0.5, 0.5, 0, 0.01); },
+    fail() { tone('sine', 165, 58, 0.34, 0.24, 0, 0.008); },
     boom() { noise(0.55, 0.7, 'lowpass', 900, 60, 0.7, 0); tone('sine', 120, 30, 0.6, 0.8, 0, 0.005); },
     miss() { tone('sine', 300, 180, 0.12, 0.12, 0, 0.004); },
     tick() { tone('sine', 1300, 1300, 0.035, 0.1, 0, 0.002); }
@@ -555,7 +565,7 @@ function fireCut(x0, y0, x1, y1) {
       const a = rand(0, TAU), v = rand(80, 420);
       emit(bombHit.x, bombHit.y, Math.cos(a) * v, Math.sin(a) * v, rand(0.5, 1.1), rand(3, 6), rand(0, 30), 58);
     }
-    sfx.boom(); sfx.fail();
+    sfx.boom(); sfx.shatter();
     shake = 16; vibrate(90);
     if (window.BG3D) window.BG3D.pulse(0, 0.9);
     showCallout(T('c.bomb'), T('c.bombSub'), 'fail');
@@ -578,7 +588,7 @@ function fireCut(x0, y0, x1, y1) {
   const acc = 100 - (50 - small) * 2;
   accSum += acc; accCount += 1;
   if (streak > best) { best = streak; store.set('ns_best', best); }
-  sfx.shatter(); sfx.ping(streak);
+  sfx.cleave(); sfx.ping(streak);
 
   if (outcome === 'perfect') {
     perfects += 1;
